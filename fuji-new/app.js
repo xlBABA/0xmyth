@@ -1,4 +1,5 @@
-/* Fuji San online menu: level filter, active category, reveal on scroll, dish detail sheet.
+/* Fuji San online menu: level filter (sushi only), active category, reveal on scroll, detail sheet (dishes, combos,
+   and the rolls listed in the sushi boxes).
    The page is complete without this file; it only adds behaviour. */
 (function () {
   'use strict';
@@ -124,9 +125,9 @@
   var body = $('.sh-body', dlg), panel = $('.sh-panel', dlg), xBtn = $('.sh-x', dlg);
   var opener = null, closing = false, closeTimer = 0;
 
-  function openSheet(card) {
+  function openSheet(card, from) {
     if (dlg.open) return;
-    opener = card.querySelector('.open');
+    opener = from || card.querySelector('.open');
     var wrap = d.createElement('div');
     wrap.className = card.className.replace(/\b(rv|in|pop)\b/g, ' ').replace(/\s+/g, ' ').trim();
     wrap.setAttribute('style', card.getAttribute('style') || '');
@@ -207,7 +208,15 @@
   panel.addEventListener('touchcancel', endDrag);
 
   d.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.open');
+    if (!e.target.closest) return;
+    /* a roll inside a sushi box opens that dish (without JS the link jumps to it) */
+    var r = e.target.closest('.bx-a');
+    if (r) {
+      var dish = d.getElementById('d' + r.dataset.dish);
+      if (dish) { e.preventDefault(); openSheet(dish, r); }
+      return;
+    }
+    var b = e.target.closest('.open');
     if (!b || dlg.contains(b)) return;
     var card = b.closest('.dish');
     if (card) openSheet(card);
